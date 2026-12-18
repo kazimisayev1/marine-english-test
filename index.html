@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marine English — Test hazırlığı</title>
+<style>
+  :root {
+    --navy: #0f2a44; --navy2: #183b5e; --sea: #1f6fa8; --bg: #f3f6f9; --card: #fff;
+    --text: #1b2733; --muted: #5d6b78; --line: #dde4ea;
+    --ok: #1d8a4e; --okbg: #e6f5ec; --bad: #c0392b; --badbg: #fbeae8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+  header { background: var(--navy); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; flex: 1; }
+  header button { background: var(--navy2); color: #fff; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 14px; cursor: pointer; }
+  main { max-width: 760px; margin: 0 auto; padding: 18px 14px 60px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+  .tile:hover { border-color: var(--sea); }
+  .tile b { display: block; font-size: 16px; margin-bottom: 4px; }
+  .tile span { color: var(--muted); font-size: 14px; }
+  .tile.main { background: var(--sea); color: #fff; border-color: var(--sea); }
+  .tile.main span { color: #dcebf7; }
+  .stats { display: flex; gap: 10px; margin: 0 0 18px; flex-wrap: wrap; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; flex: 1; min-width: 140px; }
+  .stat b { font-size: 20px; display: block; }
+  .stat span { font-size: 13px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  h2 { font-size: 19px; margin: 4px 0 14px; }
+  h3 { font-size: 15px; margin: 0 0 10px; color: var(--navy2); }
+  .bank { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip { background: #e8f0f7; color: var(--navy2); border-radius: 20px; padding: 4px 10px; font-size: 13px; }
+  .row { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 1px solid var(--line); }
+  .row:first-of-type { border-top: 0; }
+  .num { color: var(--muted); min-width: 22px; font-size: 14px; padding-top: 2px; }
+  .def { flex: 1; }
+  .ans { color: var(--sea); font-weight: 600; white-space: nowrap; }
+  .hidden-ans .ans { filter: blur(6px); cursor: pointer; }
+  .hidden-ans .ans.show { filter: none; }
+  select { font: inherit; padding: 6px; border-radius: 8px; border: 1px solid var(--line); max-width: 170px; }
+  .exrow { flex-wrap: wrap; }
+  @media (max-width: 560px) { .exrow .def { flex-basis: calc(100% - 32px); } .exrow select { margin-left: 32px; max-width: none; flex: 1; } }
+  select.ok { border-color: var(--ok); background: var(--okbg); }
+  select.bad { border-color: var(--bad); background: var(--badbg); }
+  .fix { font-size: 13px; color: var(--ok); display: block; margin-top: 3px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+  input[type=search] { flex: 1; min-width: 180px; font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; }
+  .btn { background: var(--sea); color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn.ghost { background: var(--card); color: var(--sea); border: 1px solid var(--sea); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tabs button { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer; }
+  .tabs button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .q { font-size: 18px; font-weight: 600; margin: 6px 0 16px; }
+  .opts { display: grid; gap: 8px; }
+  .opt { text-align: left; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; cursor: pointer; color: inherit; }
+  .opt:hover:not(:disabled) { border-color: var(--sea); }
+  .opt.ok { border-color: var(--ok); background: var(--okbg); }
+  .opt.bad { border-color: var(--bad); background: var(--badbg); }
+  .opt:disabled { cursor: default; }
+  .top { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; margin-bottom: 6px; }
+  .bar { height: 6px; background: var(--line); border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+  .bar i { display: block; height: 100%; background: var(--sea); }
+  .timer.low { color: var(--bad); font-weight: 700; }
+  .next { margin-top: 14px; display: flex; justify-content: flex-end; }
+  .result { text-align: center; padding: 10px 0 18px; }
+  .result .big { font-size: 44px; font-weight: 700; color: var(--navy); }
+  .rv { padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .rv .you { color: var(--bad); }
+  .rv .right { color: var(--ok); font-weight: 600; }
+  .flash { min-height: 220px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 22px; font-weight: 600; cursor: pointer; user-select: none; padding: 24px; }
+  .flash.back { font-size: 17px; font-weight: 400; background: #f0f6fb; }
+  .muted { color: var(--muted); font-size: 14px; }
+  label.sw { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚓ Marine English — Test hazırlığı</h1>
+  <button id="homeBtn" hidden>Əsas səhifə</button>
+</header>
+<main id="app"></main>
+
+<script src="questions.js"></script>
+<script>
+// ---------- data ----------
+const norm = s => s.toLowerCase().replace(/[^a-z]/g, "");
+const UNIQUE = (() => {
+  const map = new Map();
+  EXERCISES.forEach(ex => ex.items.forEach(([def, ans]) => {
+    const k = norm(def) + "|" + ans;
+    if (!map.has(k)) map.set(k, { key: k, def, ans, ex: [] });
+    map.get(k).ex.push(ex.id);
+  }));
+  return [...map.values()];
+})();
+const ALL_WORDS = [...new Set(UNIQUE.map(q => q.ans))];
+
+// ---------- storage (safe) ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("met_" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("met_" + k, JSON.stringify(v)); } catch (e) {} }
+};
+let mistakes = new Set(store.get("mistakes", []));
+const saveMistakes = () => store.set("mistakes", [...mistakes]);
+const markResult = (q, ok) => { ok ? mistakes.delete(q.key) : mistakes.add(q.key); saveMistakes(); };
+
+// ---------- helpers ----------
+const $app = document.getElementById("app");
+const homeBtn = document.getElementById("homeBtn");
+homeBtn.onclick = () => go("home");
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let timerId = null;
+const stopTimer = () => { if (timerId) clearInterval(timerId); timerId = null; };
+
+function wordOptions(q) {
+  const others = shuffle(ALL_WORDS.filter(w => w !== q.ans)).slice(0, 3);
+  return shuffle([q.ans, ...others]);
+}
+function defOptions(q) {
+  const others = shuffle(UNIQUE.filter(o => o.ans !== q.ans)).slice(0, 3).map(o => o.def);
+  return shuffle([q.def, ...others]);
+}
+
+function go(view, arg) {
+  stopTimer();
+  homeBtn.hidden = view === "home";
+  window.scrollTo(0, 0);
+  ({ home, all, exercises, test, practice, reverse, cards, mistakesView })[view](arg);
+}
+
+// ---------- home ----------
+function home() {
+  const best = store.get("best", null);
+  $app.innerHTML = `
+    <div class="stats">
+      <div class="stat"><b>${EXERCISES.length * 10}</b><span>sual (10 tapşırıq)</span></div>
+      <div class="stat"><b>${best === null ? "—" : best + " / 20"}</b><span>ən yaxşı sınaq nəticəsi</span></div>
+      <div class="stat"><b>${mistakes.size}</b><span>təkrar ediləcək səhv</span></div>
+    </div>
+    <div class="grid">
+      <button class="tile main" data-v="test"><b>📝 Sınaq testi (20 sual)</b><span>Bütün bazadan təsadüfi 20 sual, taymer və nəticə</span></button>
+      <button class="tile" data-v="all"><b>📚 Bütün suallar</b><span>100 sualın hamısı cavabları ilə, axtarış</span></button>
+      <button class="tile" data-v="exercises"><b>🧩 Tapşırıqlar 1–10</b><span>Kağızdakı kimi: söz bankından seç</span></button>
+      <button class="tile" data-v="practice"><b>🔀 Qarışıq məşq</b><span>Sonsuz sual, tərif → söz</span></button>
+      <button class="tile" data-v="reverse"><b>🔁 Tərs test</b><span>Söz verilir, tərifi seç</span></button>
+      <button class="tile" data-v="cards"><b>🃏 Kartlar</b><span>Söz ↔ tərif, əzbərləmək üçün</span></button>
+      <button class="tile" data-v="mistakesView"><b>❗ Səhvlərim</b><span>Səhv cavab verdiyin suallar</span></button>
+    </div>`;
+  $app.querySelectorAll(".tile").forEach(t => t.onclick = () => go(t.dataset.v));
+}
+
+// ---------- all questions ----------
+function all() {
+  $app.innerHTML = `
+    <h2>📚 Bütün suallar</h2>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Söz və ya tərif axtar…">
+      <label class="sw"><input type="checkbox" id="hide"> Cavabları gizlət</label>
+    </div>
+    <div id="list"></div>`;
+  const list = document.getElementById("list");
+  const render = () => {
+    const term = document.getElementById("q").value.trim().toLowerCase();
+    const hide = document.getElementById("hide").checked;
+    list.className = hide ? "hidden-ans" : "";
+    list.innerHTML = EXERCISES.map(ex => {
+      const rows = ex.items.map(([d, a], i) => ({ d, a, i }))
+        .filter(r => !term || r.d.toLowerCase().includes(term) || r.a.includes(term));
+      if (!rows.length) return "";
+      return `<div class="card"><h3>${ex.id}. Match word with the correct definition.</h3>
+        ${term ? "" : `<div class="bank">${ex.bank.map(w => `<span class="chip">${esc(w)}</span>`).join("")}</div>`}
+        ${rows.map(r => `<div class="row"><span class="num">${r.i + 1}.</span><span class="def">${esc(r.d)}</span><span class="ans">${esc(r.a)}</span></div>`).join("")}
+      </div>`;
+    }).join("") || `<p class="muted">Heç nə tapılmadı.</p>`;
+    list.querySelectorAll(".ans").forEach(a => a.onclick = () => a.classList.toggle("show"));
+  };
+  document.getElementById("q").oninput = render;
+  document.getElementById("hide").onchange = render;
+  render();
+}
+
+// ---------- exercises (paper style) ----------
+function exercises(id = 1) {
+  const ex = EXERCISES.find(e => e.id === id);
+  $app.innerHTML = `
+    <h2>🧩 Tapşırıqlar</h2>
+    <div class="tabs">${EXERCISES.map(e => `<button data-id="${e.id}" class="${e.id === id ? "on" : ""}">${e.id}</button>`).join("")}</div>
+    <div class="card">
+      <h3>${ex.id}. Match word with the correct definition.</h3>
+      <div class="bank">${ex.bank.map(w => `<span class="chip">${esc(w)}</span>`).join("")}</div>
+      ${ex.items.map(([d], i) => `<div class="row exrow"><span class="num">${i + 1}.</span>
+        <span class="def">${esc(d)}<span class="fix" data-fix="${i}"></span></span>
+        <select data-i="${i}"><option value="">—</option>${ex.bank.map(w => `<option>${esc(w)}</option>`).join("")}</select></div>`).join("")}
+    </div>
+    <div class="toolbar"><button class="btn" id="check">Yoxla</button><button class="btn ghost" id="reset">Yenidən</button><span class="muted" id="score"></span></div>`;
+  $app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => go("exercises", +b.dataset.id));
+  document.getElementById("reset").onclick = () => go("exercises", id);
+  document.getElementById("check").onclick = () => {
+    let ok = 0;
+    $app.querySelectorAll("select").forEach(s => {
+      const i = +s.dataset.i, [d, a] = ex.items[i];
+      const q = UNIQUE.find(u => u.key === norm(d) + "|" + a);
+      const right = s.value === a;
+      s.className = right ? "ok" : "bad";
+      $app.querySelector(`[data-fix="${i}"]`).textContent = right ? "" : "✓ " + a;
+      if (right) ok++;
+      if (s.value) markResult(q, right);
+    });
+    document.getElementById("score").textContent = `Nəticə: ${ok} / 10`;
+  };
+}
+
+// ---------- quiz engine ----------
+function runQuiz({ title, questions, mode = "word", timed = 0, endless = false, onDone }) {
+  let i = 0, score = 0, answers = [];
+  let left = timed;
+  const draw = () => {
+    if (!endless && i >= questions.length) return finish();
+    const q = endless ? questions[Math.floor(Math.random() * questions.length)] : questions[i];
+    const opts = mode === "word" ? wordOptions(q) : defOptions(q);
+    const correct = mode === "word" ? q.ans : q.def;
+    $app.innerHTML = `
+      <h2>${title}</h2>
+      <div class="top"><span>${endless ? `Düzgün: ${score} / ${i}` : `Sual ${i + 1} / ${questions.length}`}</span>
+        ${timed ? `<span class="timer" id="tm"></span>` : ""}</div>
+      ${endless ? "" : `<div class="bar"><i style="width:${(i / questions.length) * 100}%"></i></div>`}
+      <div class="card">
+        <div class="muted">${mode === "word" ? "Tərifə uyğun sözü seç:" : "Sözə uyğun tərifi seç:"}</div>
+        <div class="q">${esc(mode === "word" ? q.def : q.ans)}</div>
+        <div class="opts">${opts.map(o => `<button class="opt">${esc(o)}</button>`).join("")}</div>
+        <div class="next" id="nx"></div>
+      </div>
+      ${endless ? `<button class="btn ghost" id="stop">Bitir</button>` : ""}`;
+    if (timed) tick();
+    if (endless) document.getElementById("stop").onclick = () => go("home");
+    $app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      const pick = b.textContent, right = pick === correct;
+      $app.querySelectorAll(".opt").forEach(x => {
+        x.disabled = true;
+        if (x.textContent === correct) x.classList.add("ok");
+      });
+      if (!right) b.classList.add("bad");
+      if (right) score++;
+      answers.push({ q, pick, right, correct });
+      markResult(q, right);
+      i++;
+      const nx = document.getElementById("nx");
+      nx.innerHTML = `<button class="btn">${!endless && i >= questions.length ? "Nəticəni gör" : "Növbəti →"}</button>`;
+      nx.firstChild.onclick = draw;
+      nx.firstChild.focus();
+    });
+  };
+  const tick = () => {
+    const el = document.getElementById("tm");
+    const show = () => { if (!el) return; const m = Math.floor(left / 60), s = left % 60; el.textContent = `⏱ ${m}:${String(s).padStart(2, "0")}`; el.classList.toggle("low", left <= 60); };
+    show();
+    if (!timerId) timerId = setInterval(() => { left--; const e = document.getElementById("tm"); if (e) { const m = Math.floor(left / 60), s = left % 60; e.textContent = `⏱ ${m}:${String(s).padStart(2, "0")}`; e.classList.toggle("low", left <= 60); } if (left <= 0) finish(true); }, 1000);
+  };
+  const finish = (timeout = false) => {
+    stopTimer();
+    if (onDone) onDone(score, questions.length);
+    const wrong = answers.filter(a => !a.right);
+    const unanswered = questions.length - answers.length;
+    const pct = Math.round(score / questions.length * 100);
+    $app.innerHTML = `
+      <h2>${title} — nəticə</h2>
+      <div class="card result">
+        ${timeout ? `<p class="muted">⏱ Vaxt bitdi.</p>` : ""}
+        <div class="big">${score} / ${questions.length}</div>
+        <div class="muted">${pct}% ${pct >= 80 ? "— əla! 🎉" : pct >= 60 ? "— yaxşı, səhvlərə bax" : "— bir az da məşq lazımdır"}</div>
+        ${unanswered ? `<p class="muted">Cavablanmamış: ${unanswered}</p>` : ""}
+      </div>
+      ${wrong.length ? `<div class="card"><h3>Səhvlər</h3>${wrong.map(a => `<div class="rv">${esc(mode === "word" ? a.q.def : a.q.ans)}<br>
+        <span class="you">✗ ${esc(a.pick)}</span><br><span class="right">✓ ${esc(a.correct)}</span></div>`).join("")}</div>` : ""}
+      <div class="toolbar"><button class="btn" id="again">Yenidən başla</button><button class="btn ghost" id="hm">Əsas səhifə</button></div>`;
+    document.getElementById("again").onclick = () => go(currentRestart);
+    document.getElementById("hm").onclick = () => go("home");
+  };
+  draw();
+}
+let currentRestart = "test";
+
+function test() {
+  currentRestart = "test";
+  $app.innerHTML = `
+    <h2>📝 Sınaq testi</h2>
+    <div class="card">
+      <p>Bütün bazadan təsadüfi <b>20 sual</b> veriləcək. Hər sualda 4 variant var, cavabdan sonra düzgünü göstərilir. Sonda bal və səhvlərin siyahısı çıxır.</p>
+      <label class="sw"><input type="checkbox" id="tmr" checked> 15 dəqiqəlik taymer</label>
+    </div>
+    <button class="btn" id="start">Başla</button>`;
+  document.getElementById("start").onclick = () => {
+    const timed = document.getElementById("tmr").checked ? 15 * 60 : 0;
+    runQuiz({
+      title: "📝 Sınaq testi", questions: shuffle(UNIQUE).slice(0, 20), timed,
+      onDone: (s) => { const b = store.get("best", null); if (b === null || s > b) store.set("best", s); }
+    });
+  };
+}
+function practice() { currentRestart = "practice"; runQuiz({ title: "🔀 Qarışıq məşq", questions: UNIQUE, endless: true }); }
+function reverse() { currentRestart = "reverse"; runQuiz({ title: "🔁 Tərs test (20 sual)", questions: shuffle(UNIQUE).slice(0, 20), mode: "def" }); }
+function mistakesView() {
+  currentRestart = "mistakesView";
+  const qs = UNIQUE.filter(q => mistakes.has(q.key));
+  if (!qs.length) { $app.innerHTML = `<h2>❗ Səhvlərim</h2><div class="card">Səhv yoxdur 👍 Test həll etdikcə səhv cavab verdiyin suallar burada toplanacaq.</div>`; return; }
+  runQuiz({ title: `❗ Səhvlərim (${qs.length})`, questions: shuffle(qs) });
+}
+
+// ---------- flashcards ----------
+function cards() {
+  let deck = shuffle(UNIQUE), i = 0, back = false;
+  const draw = () => {
+    const q = deck[i];
+    $app.innerHTML = `
+      <h2>🃏 Kartlar</h2>
+      <div class="top"><span>${i + 1} / ${deck.length}</span><span>Karta toxun — çevrilsin</span></div>
+      <div class="card flash ${back ? "back" : ""}" id="fc">${esc(back ? q.def : q.ans)}</div>
+      <div class="toolbar"><button class="btn ghost" id="prev">← Əvvəlki</button><button class="btn" id="nextc">Növbəti →</button></div>`;
+    document.getElementById("fc").onclick = () => { back = !back; draw(); };
+    document.getElementById("prev").onclick = () => { i = (i - 1 + deck.length) % deck.length; back = false; draw(); };
+    document.getElementById("nextc").onclick = () => { i = (i + 1) % deck.length; back = false; draw(); };
+  };
+  draw();
+}
+
+go("home");
+</script>
+</body>
+</html>
