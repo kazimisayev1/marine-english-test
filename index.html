@@ -88,6 +88,14 @@
   .gap select { max-width: 190px; font-size: 16px; }
   .chip.used { opacity: .45; text-decoration: line-through; }
   .tickets { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); margin-bottom: 22px; }
+  .tr { padding: 14px 0; border-top: 1px solid var(--line); }
+  .tr:first-of-type { border-top: 0; }
+  .tr textarea { display: block; width: 100%; margin-top: 8px; font: inherit; font-size: 16px; padding: 9px 11px; border: 1.5px solid var(--line); border-radius: 8px; color: inherit; background: #fff; resize: vertical; }
+  .tr textarea:focus { outline: none; border-color: var(--sea); }
+  .tr textarea.ok { border-color: var(--ok); background: var(--okbg); }
+  .tr textarea.bad { border-color: var(--bad); background: var(--badbg); }
+  .tr .key { color: var(--ok); margin-top: 6px; }
+  .tr .key mark { background: #ffe9a8; color: inherit; font-weight: 700; border-radius: 3px; padding: 0 2px; }
   label.sw { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
 </style>
 </head>
@@ -101,6 +109,7 @@
 <script src="questions.js"></script>
 <script src="biletler.js"></script>
 <script src="bosluqlar.js"></script>
+<script src="tercume.js"></script>
 <script>
 // ---------- data ----------
 const norm = s => s.toLowerCase().replace(/[^a-z]/g, "");
@@ -149,7 +158,7 @@ function go(view, arg) {
   stopAudio();
   homeBtn.hidden = view === "home";
   window.scrollTo(0, 0);
-  ({ home, all, exercises, test, reverse, mistakesView, bilet, bosluq })[view](arg);
+  ({ home, all, exercises, test, reverse, mistakesView, bilet, bosluq, tercume })[view](arg);
 }
 
 // ---------- home ----------
@@ -168,6 +177,10 @@ function home() {
     <h2>✍️ Fill in the gaps — 10 bilet</h2>
     <div class="grid tickets">
       ${BOSLUQ_BILETLERI.map(b => { const s = store.get("bosluq" + b.id, null); return `<button class="tile" data-v="bosluq" data-arg="${b.id}"><b>🎫 Bilet ${b.id}</b><span>${s === null ? `${b.items.length} sual` : `ən yaxşı: ${s} / ${b.items.length}`}</span></button>`; }).join("")}
+    </div>
+    <h2>🌐 Tərcümə (AZ → EN) — 10 bilet</h2>
+    <div class="grid tickets">
+      ${TERCUME_BILETLERI.map(b => { const s = store.get("tercume" + b.id, null); return `<button class="tile" data-v="tercume" data-arg="${b.id}"><b>🌐 Bilet ${b.id}</b><span>${s === null ? `${b.items.length} cümlə` : `ən yaxşı: ${s} / ${b.items.length}`}</span></button>`; }).join("")}
     </div>
     <h2>📖 Söz və tərif</h2>
     <div class="grid">
@@ -445,6 +458,66 @@ function bosluq(id = 1) {
   };
   document.getElementById("reset").onclick = () => go("bosluq", id);
   if (id < BOSLUQ_BILETLERI.length) document.getElementById("nextb").onclick = () => go("bosluq", id + 1);
+}
+
+// ---------- translation tickets (AZ → EN) ----------
+// böyük/kiçik hərf, durğu işarəsi, defis və apostrof nəzərə alınmır
+const trWords = s => s.toLowerCase().replace(/['\u2018\u2019\u02BC`\u00B4]/g, "").replace(/(\d)\s*(?=[a-z])/g, "$1 ").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+const trSame = (a, b) => trWords(a).join("") === trWords(b).join("");
+// cavabda istifadəçinin yazmadığı və ya səhv yazdığı sözləri işarələyir (LCS)
+function trMark(typed, key) {
+  const parts = key.split(" "), t = trWords(typed), k = [];
+  parts.forEach((p, i) => trWords(p).forEach(w => k.push({ w, i })));
+  if (!t.length) return esc(key);
+  const L = Array.from({ length: t.length + 1 }, () => Array(k.length + 1).fill(0));
+  for (let i = t.length - 1; i >= 0; i--) for (let j = k.length - 1; j >= 0; j--) L[i][j] = t[i] === k[j].w ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const missed = new Set();
+  let i = 0, j = 0;
+  while (j < k.length) {
+    if (i < t.length && t[i] === k[j].w) { i++; j++; }
+    else if (i < t.length && L[i + 1][j] >= L[i][j + 1]) i++;
+    else missed.add(k[j++].i);
+  }
+  return parts.map((p, n) => missed.has(n) ? `<mark>${esc(p)}</mark>` : esc(p)).join(" ");
+}
+
+function tercume(id = 1) {
+  const b = TERCUME_BILETLERI.find(x => x.id === id), n = b.items.length, last = id === TERCUME_BILETLERI.length;
+  $app.innerHTML = `
+    <h2>🌐 Tərcümə — Bilet ${id}</h2>
+    <div class="tabs">${TERCUME_BILETLERI.map(x => `<button data-id="${x.id}" class="${x.id === id ? "on" : ""}">${x.id}</button>`).join("")}</div>
+    <div class="card">
+      <h3>${id}. Translate the sentences (ingilis dilinə tərcümə et).</h3>
+      ${b.items.map(([az], i) => `<div class="tr"><label for="tr${i}"><span class="num">${i + 1}.</span> ${esc(az)}</label>
+        <textarea id="tr${i}" rows="2" lang="en" placeholder="İngiliscə yaz…" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><div class="key"></div></div>`).join("")}
+    </div>
+    <div class="toolbar"><button class="btn" id="check">Yoxla</button><button class="btn ghost" id="show">Cavabları göstər</button><button class="btn ghost" id="reset">Yenidən</button>${last ? "" : `<button class="btn ghost" id="nextb">Növbəti bilet →</button>`}</div>
+    <div id="score" aria-live="polite"></div>
+    <p class="muted">Böyük/kiçik hərf və durğu işarələri nəzərə alınmır. Səhv cümlədə buraxdığın və ya səhv yazdığın sözlər sarı ilə göstərilir.</p>`;
+  const areas = [...$app.querySelectorAll(".tr textarea")];
+  let revealed = false;
+  areas.forEach(t => t.oninput = () => { t.className = ""; t.nextElementSibling.textContent = ""; });
+  $app.querySelectorAll(".tabs button").forEach(t => t.onclick = () => go("tercume", +t.dataset.id));
+  document.getElementById("check").onclick = () => {
+    let ok = 0;
+    areas.forEach((t, i) => {
+      const key = b.items[i][1], right = trSame(t.value, key);
+      if (right) ok++;
+      t.className = right ? "ok" : "bad";
+      t.nextElementSibling.innerHTML = right ? "" : "✓ " + trMark(t.value, key);
+    });
+    const best = store.get("tercume" + id, null), pct = Math.round(ok / n * 100), score = document.getElementById("score");
+    if (!revealed && (best === null || ok > best)) store.set("tercume" + id, ok);
+    revealed = true; // düzgün cavablar göründü: sonrakı yoxlama rekord sayılmır
+    score.innerHTML = `<div class="card result"><div class="big">${ok} / ${n}</div><div class="muted">${pct}% ${pct >= 80 ? "— əla! 🎉" : pct >= 60 ? "— yaxşı, səhvlərə bax" : "— bir az da məşq lazımdır"}</div></div>`;
+    score.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+  document.getElementById("show").onclick = () => {
+    revealed = true;
+    areas.forEach((t, i) => { t.nextElementSibling.textContent = "✓ " + b.items[i][1]; });
+  };
+  document.getElementById("reset").onclick = () => go("tercume", id);
+  if (!last) document.getElementById("nextb").onclick = () => go("tercume", id + 1);
 }
 
 go("home");
