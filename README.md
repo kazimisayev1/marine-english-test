@@ -3,6 +3,7 @@
 "Match word with the correct definition" imtahanına hazırlıq proqramı: 10 tapşırıq, 100 sual (72 unikal tərif). Cavablar imtahan vərəqində yazıldığı kimidir.
 
 ## Bölmələr
+- **🎧 Bilet 1**: dinləmə tapşırığı (ST-Track 04), Tore və Ken dialoqunda 10 boşluq. Səs süni səslə yaradılıb, orijinal trek deyil
 - **📝 Sınaq testi**: bütün bazadan təsadüfi 20 sual, 15 dəqiqəlik taymer (söndürmək olar), sonda bal və səhvlərin siyahısı
 - **📚 Bütün suallar**: 10 tapşırığın hamısı söz bankı və cavabları ilə, axtarış, cavabları gizlətmək imkanı
 - **🧩 Tapşırıqlar 1–10**: kağızdakı kimi, hər tərifə söz bankından söz seçilir, sonra yoxlanılır
@@ -16,3 +17,5 @@
 
 ## Sual əlavə etmək
 Suallar `questions.js` faylındadır. Yeni tapşırıq üçün `EXERCISES` siyahısına eyni formatda element əlavə et: `bank` (söz bankı) və `items` (`[tərif, cavab]` cütləri).
+
+Dinləmə biletləri `biletler.js` faylında, səslər `audio/` qovluğundadır.

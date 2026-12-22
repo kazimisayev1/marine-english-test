@@ -73,6 +73,20 @@
   .flash { min-height: 220px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 22px; font-weight: 600; cursor: pointer; user-select: none; padding: 24px; }
   .flash.back { font-size: 17px; font-weight: 400; background: #f0f6fb; }
   .muted { color: var(--muted); font-size: 14px; }
+  .player audio { width: 100%; display: block; margin-bottom: 10px; }
+  .player .toolbar { margin-bottom: 0; }
+  .line { display: flex; gap: 10px; padding: 10px 6px; border-top: 1px solid var(--line); border-radius: 8px; line-height: 2.1; }
+  .line:first-of-type { border-top: 0; }
+  .line.on { background: #e8f0f7; }
+  .line .say { flex: none; width: 44px; height: 36px; margin-top: 1px; border: 1px solid var(--line); background: var(--card); border-radius: 8px; font: inherit; font-weight: 700; color: var(--sea); cursor: pointer; padding: 0; }
+  .line .txt { flex: 1; min-width: 0; }
+  .gap { white-space: normal; }
+  .gap small { color: var(--muted); }
+  .gap input { font: inherit; font-size: 16px; line-height: 1.3; width: 150px; max-width: 60vw; padding: 5px 8px; border: 1.5px solid var(--line); border-radius: 8px; color: inherit; background: #fff; }
+  .gap input:focus { outline: none; border-color: var(--sea); }
+  .gap input.ok { border-color: var(--ok); background: var(--okbg); }
+  .gap input.bad { border-color: var(--bad); background: var(--badbg); }
+  .gap .right { color: var(--ok); font-weight: 600; margin-left: 5px; }
   label.sw { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
 </style>
 </head>
@@ -84,6 +98,7 @@
 <main id="app"></main>
 
 <script src="questions.js"></script>
+<script src="biletler.js"></script>
 <script>
 // ---------- data ----------
 const norm = s => s.toLowerCase().replace(/[^a-z]/g, "");
@@ -115,6 +130,8 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 let timerId = null;
 const stopTimer = () => { if (timerId) clearInterval(timerId); timerId = null; };
+let player = null;
+const stopAudio = () => { if (player) player.pause(); player = null; };
 
 function wordOptions(q) {
   const others = shuffle(ALL_WORDS.filter(w => w !== q.ans)).slice(0, 3);
@@ -127,9 +144,10 @@ function defOptions(q) {
 
 function go(view, arg) {
   stopTimer();
+  stopAudio();
   homeBtn.hidden = view === "home";
   window.scrollTo(0, 0);
-  ({ home, all, exercises, test, practice, reverse, cards, mistakesView })[view](arg);
+  ({ home, all, exercises, test, practice, reverse, cards, mistakesView, bilet })[view](arg);
 }
 
 // ---------- home ----------
@@ -141,6 +159,11 @@ function home() {
       <div class="stat"><b>${best === null ? "—" : best + " / 20"}</b><span>ən yaxşı sınaq nəticəsi</span></div>
       <div class="stat"><b>${mistakes.size}</b><span>təkrar ediləcək səhv</span></div>
     </div>
+    <h2>🎧 Dinləmə biletləri</h2>
+    <div class="grid" style="margin-bottom:22px">
+      ${BILETLER.map(b => { const s = store.get("bilet" + b.id, null); return `<button class="tile" data-v="bilet" data-arg="${b.id}"><b>🎧 ${esc(b.title)}</b><span>Dialoqu dinlə, ${b.answers.length} boşluğu doldur${s === null ? "" : ` · ən yaxşı: ${s} / ${b.answers.length}`}</span></button>`; }).join("")}
+    </div>
+    <h2>📖 Söz və tərif</h2>
     <div class="grid">
       <button class="tile main" data-v="test"><b>📝 Sınaq testi (20 sual)</b><span>Bütün bazadan təsadüfi 20 sual, taymer və nəticə</span></button>
       <button class="tile" data-v="all"><b>📚 Bütün suallar</b><span>100 sualın hamısı cavabları ilə, axtarış</span></button>
@@ -150,7 +173,7 @@ function home() {
       <button class="tile" data-v="cards"><b>🃏 Kartlar</b><span>Söz ↔ tərif, əzbərləmək üçün</span></button>
       <button class="tile" data-v="mistakesView"><b>❗ Səhvlərim</b><span>Səhv cavab verdiyin suallar</span></button>
     </div>`;
-  $app.querySelectorAll(".tile").forEach(t => t.onclick = () => go(t.dataset.v));
+  $app.querySelectorAll(".tile").forEach(t => t.onclick = () => go(t.dataset.v, t.dataset.arg ? +t.dataset.arg : undefined));
 }
 
 // ---------- all questions ----------
@@ -325,6 +348,69 @@ function cards() {
     document.getElementById("nextc").onclick = () => { i = (i + 1) % deck.length; back = false; draw(); };
   };
   draw();
+}
+
+// ---------- listening tickets ----------
+// 'm = am, 're = are; registr, durğu işarəsi və əyri apostrof nəzərə alınmır
+const normAns = s => s.toLowerCase().replace(/[\u2018\u2019\u02BC`\u00B4]/g, "'")
+  .replace(/'\s*m\b/g, " am").replace(/'\s*re\b/g, " are")
+  .replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+
+function bilet(id) {
+  const b = BILETLER.find(x => x.id === id), n = b.answers.length;
+  $app.innerHTML = `
+    <h2>🎧 ${esc(b.title)}</h2>
+    <div class="card player">
+      <h3>${esc(b.task)} (${esc(b.track)})</h3>
+      <audio id="au" controls preload="auto" src="${b.audio}"></audio>
+      <div class="toolbar">
+        <label class="sw"><input type="checkbox" id="slow"> 🐢 Yavaş</label>
+        <span class="muted">Bir cümləni təkrar dinləmək üçün ▶T / ▶K düyməsinə bas.</span>
+      </div>
+    </div>
+    <div class="card">
+      ${b.lines.map((l, i) => `<div class="line" data-l="${i}"><button class="say" data-i="${i}" aria-label="${i + 1}-ci cümləni dinlə">▶${l.who}</button>
+        <div class="txt">${esc(l.text).replace(/\{(\d+)\}/g, (_, k) => `<span class="gap"><small>(${k})</small> <input data-k="${k}" aria-label="Boşluq ${k}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><span class="right"></span></span>`)}</div></div>`).join("")}
+    </div>
+    <div class="toolbar"><button class="btn" id="check">Yoxla</button><button class="btn ghost" id="show">Cavabları göstər</button><button class="btn ghost" id="reset">Yenidən</button></div>
+    <div id="score" aria-live="polite"></div>
+    <p class="muted">Qısa və tam forma eyni sayılır: <b>'m going</b> = <b>am going</b>, <b>'re working</b> = <b>are working</b>.</p>`;
+  const au = player = document.getElementById("au"), inputs = [...$app.querySelectorAll(".gap input")];
+  let stopAt = null, revealed = false;
+  au.ontimeupdate = () => {
+    if (stopAt !== null && au.currentTime >= stopAt) { au.pause(); stopAt = null; }
+    $app.querySelectorAll(".line").forEach((el, i) => el.classList.toggle("on", !au.paused && au.currentTime >= b.lines[i].time[0] - .1 && au.currentTime <= b.lines[i].time[1] + .2));
+  };
+  au.onpause = () => { stopAt = null; $app.querySelectorAll(".line.on").forEach(el => el.classList.remove("on")); };
+  $app.querySelectorAll(".say").forEach(s => s.onclick = () => {
+    const [from, to] = b.lines[+s.dataset.i].time;
+    au.currentTime = Math.max(0, from - .1); stopAt = to + .25; au.play();
+  });
+  document.getElementById("slow").onchange = e => { au.playbackRate = e.target.checked ? .75 : 1; };
+  inputs.forEach((inp, i) => {
+    inp.oninput = () => { inp.className = ""; inp.nextElementSibling.textContent = ""; };
+    inp.onkeydown = e => { if (e.key === "Enter") (inputs[i + 1] || document.getElementById("check")).focus(); };
+  });
+  document.getElementById("check").onclick = () => {
+    let ok = 0;
+    inputs.forEach(inp => {
+      const a = b.answers[inp.dataset.k - 1], right = normAns(inp.value) === normAns(a);
+      if (right) ok++;
+      inp.className = right ? "ok" : "bad";
+      inp.nextElementSibling.textContent = right ? "" : "✓ " + a;
+    });
+    const best = store.get("bilet" + b.id, null);
+    if (!revealed && (best === null || ok > best)) store.set("bilet" + b.id, ok);
+    revealed = true; // düzgün cavablar göründü: sonrakı yoxlama rekord sayılmır
+    const pct = Math.round(ok / n * 100);
+    document.getElementById("score").innerHTML = `<div class="card result"><div class="big">${ok} / ${n}</div><div class="muted">${pct}% ${pct >= 80 ? "— əla! 🎉" : pct >= 60 ? "— yaxşı, səhvlərə bax" : "— bir də dinlə və təkrar yoxla"}</div></div>`;
+    document.getElementById("score").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+  document.getElementById("show").onclick = () => {
+    revealed = true;
+    inputs.forEach(inp => { inp.nextElementSibling.textContent = "✓ " + b.answers[inp.dataset.k - 1]; });
+  };
+  document.getElementById("reset").onclick = () => go("bilet", id);
 }
 
 go("home");
