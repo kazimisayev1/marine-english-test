@@ -70,8 +70,6 @@
   .rv { padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
   .rv .you { color: var(--bad); }
   .rv .right { color: var(--ok); font-weight: 600; }
-  .flash { min-height: 220px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 22px; font-weight: 600; cursor: pointer; user-select: none; padding: 24px; }
-  .flash.back { font-size: 17px; font-weight: 400; background: #f0f6fb; }
   .muted { color: var(--muted); font-size: 14px; }
   .player audio { width: 100%; display: block; margin-bottom: 10px; }
   .player .toolbar { margin-bottom: 0; }
@@ -87,6 +85,9 @@
   .gap input.ok { border-color: var(--ok); background: var(--okbg); }
   .gap input.bad { border-color: var(--bad); background: var(--badbg); }
   .gap .right { color: var(--ok); font-weight: 600; margin-left: 5px; }
+  .gap select { max-width: 190px; font-size: 16px; }
+  .chip.used { opacity: .45; text-decoration: line-through; }
+  .tickets { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); margin-bottom: 22px; }
   label.sw { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
 </style>
 </head>
@@ -99,6 +100,7 @@
 
 <script src="questions.js"></script>
 <script src="biletler.js"></script>
+<script src="bosluqlar.js"></script>
 <script>
 // ---------- data ----------
 const norm = s => s.toLowerCase().replace(/[^a-z]/g, "");
@@ -147,7 +149,7 @@ function go(view, arg) {
   stopAudio();
   homeBtn.hidden = view === "home";
   window.scrollTo(0, 0);
-  ({ home, all, exercises, test, practice, reverse, cards, mistakesView, bilet })[view](arg);
+  ({ home, all, exercises, test, reverse, mistakesView, bilet, bosluq })[view](arg);
 }
 
 // ---------- home ----------
@@ -163,14 +165,16 @@ function home() {
     <div class="grid" style="margin-bottom:22px">
       ${BILETLER.map(b => { const s = store.get("bilet" + b.id, null); return `<button class="tile" data-v="bilet" data-arg="${b.id}"><b>🎧 ${esc(b.title)}</b><span>Dialoqu dinlə, ${b.answers.length} boşluğu doldur${s === null ? "" : ` · ən yaxşı: ${s} / ${b.answers.length}`}</span></button>`; }).join("")}
     </div>
+    <h2>✍️ Fill in the gaps — 10 bilet</h2>
+    <div class="grid tickets">
+      ${BOSLUQ_BILETLERI.map(b => { const s = store.get("bosluq" + b.id, null); return `<button class="tile" data-v="bosluq" data-arg="${b.id}"><b>🎫 Bilet ${b.id}</b><span>${s === null ? `${b.items.length} sual` : `ən yaxşı: ${s} / ${b.items.length}`}</span></button>`; }).join("")}
+    </div>
     <h2>📖 Söz və tərif</h2>
     <div class="grid">
       <button class="tile main" data-v="test"><b>📝 Sınaq testi (20 sual)</b><span>Bütün bazadan təsadüfi 20 sual, taymer və nəticə</span></button>
       <button class="tile" data-v="all"><b>📚 Bütün suallar</b><span>100 sualın hamısı cavabları ilə, axtarış</span></button>
       <button class="tile" data-v="exercises"><b>🧩 Tapşırıqlar 1–10</b><span>Kağızdakı kimi: söz bankından seç</span></button>
-      <button class="tile" data-v="practice"><b>🔀 Qarışıq məşq</b><span>Sonsuz sual, tərif → söz</span></button>
       <button class="tile" data-v="reverse"><b>🔁 Tərs test</b><span>Söz verilir, tərifi seç</span></button>
-      <button class="tile" data-v="cards"><b>🃏 Kartlar</b><span>Söz ↔ tərif, əzbərləmək üçün</span></button>
       <button class="tile" data-v="mistakesView"><b>❗ Səhvlərim</b><span>Səhv cavab verdiyin suallar</span></button>
     </div>`;
   $app.querySelectorAll(".tile").forEach(t => t.onclick = () => go(t.dataset.v, t.dataset.arg ? +t.dataset.arg : undefined));
@@ -238,28 +242,26 @@ function exercises(id = 1) {
 }
 
 // ---------- quiz engine ----------
-function runQuiz({ title, questions, mode = "word", timed = 0, endless = false, onDone }) {
+function runQuiz({ title, questions, mode = "word", timed = 0, onDone }) {
   let i = 0, score = 0, answers = [];
   let left = timed;
   const draw = () => {
-    if (!endless && i >= questions.length) return finish();
-    const q = endless ? questions[Math.floor(Math.random() * questions.length)] : questions[i];
+    if (i >= questions.length) return finish();
+    const q = questions[i];
     const opts = mode === "word" ? wordOptions(q) : defOptions(q);
     const correct = mode === "word" ? q.ans : q.def;
     $app.innerHTML = `
       <h2>${title}</h2>
-      <div class="top"><span>${endless ? `Düzgün: ${score} / ${i}` : `Sual ${i + 1} / ${questions.length}`}</span>
+      <div class="top"><span>Sual ${i + 1} / ${questions.length}</span>
         ${timed ? `<span class="timer" id="tm"></span>` : ""}</div>
-      ${endless ? "" : `<div class="bar"><i style="width:${(i / questions.length) * 100}%"></i></div>`}
+      <div class="bar"><i style="width:${(i / questions.length) * 100}%"></i></div>
       <div class="card">
         <div class="muted">${mode === "word" ? "Tərifə uyğun sözü seç:" : "Sözə uyğun tərifi seç:"}</div>
         <div class="q">${esc(mode === "word" ? q.def : q.ans)}</div>
         <div class="opts">${opts.map(o => `<button class="opt">${esc(o)}</button>`).join("")}</div>
         <div class="next" id="nx"></div>
-      </div>
-      ${endless ? `<button class="btn ghost" id="stop">Bitir</button>` : ""}`;
+      </div>`;
     if (timed) tick();
-    if (endless) document.getElementById("stop").onclick = () => go("home");
     $app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
       const pick = b.textContent, right = pick === correct;
       $app.querySelectorAll(".opt").forEach(x => {
@@ -272,7 +274,7 @@ function runQuiz({ title, questions, mode = "word", timed = 0, endless = false, 
       markResult(q, right);
       i++;
       const nx = document.getElementById("nx");
-      nx.innerHTML = `<button class="btn">${!endless && i >= questions.length ? "Nəticəni gör" : "Növbəti →"}</button>`;
+      nx.innerHTML = `<button class="btn">${i >= questions.length ? "Nəticəni gör" : "Növbəti →"}</button>`;
       nx.firstChild.onclick = draw;
       nx.firstChild.focus();
     });
@@ -324,30 +326,12 @@ function test() {
     });
   };
 }
-function practice() { currentRestart = "practice"; runQuiz({ title: "🔀 Qarışıq məşq", questions: UNIQUE, endless: true }); }
 function reverse() { currentRestart = "reverse"; runQuiz({ title: "🔁 Tərs test (20 sual)", questions: shuffle(UNIQUE).slice(0, 20), mode: "def" }); }
 function mistakesView() {
   currentRestart = "mistakesView";
   const qs = UNIQUE.filter(q => mistakes.has(q.key));
   if (!qs.length) { $app.innerHTML = `<h2>❗ Səhvlərim</h2><div class="card">Səhv yoxdur 👍 Test həll etdikcə səhv cavab verdiyin suallar burada toplanacaq.</div>`; return; }
   runQuiz({ title: `❗ Səhvlərim (${qs.length})`, questions: shuffle(qs) });
-}
-
-// ---------- flashcards ----------
-function cards() {
-  let deck = shuffle(UNIQUE), i = 0, back = false;
-  const draw = () => {
-    const q = deck[i];
-    $app.innerHTML = `
-      <h2>🃏 Kartlar</h2>
-      <div class="top"><span>${i + 1} / ${deck.length}</span><span>Karta toxun — çevrilsin</span></div>
-      <div class="card flash ${back ? "back" : ""}" id="fc">${esc(back ? q.def : q.ans)}</div>
-      <div class="toolbar"><button class="btn ghost" id="prev">← Əvvəlki</button><button class="btn" id="nextc">Növbəti →</button></div>`;
-    document.getElementById("fc").onclick = () => { back = !back; draw(); };
-    document.getElementById("prev").onclick = () => { i = (i - 1 + deck.length) % deck.length; back = false; draw(); };
-    document.getElementById("nextc").onclick = () => { i = (i + 1) % deck.length; back = false; draw(); };
-  };
-  draw();
 }
 
 // ---------- listening tickets ----------
@@ -411,6 +395,56 @@ function bilet(id) {
     inputs.forEach(inp => { inp.nextElementSibling.textContent = "✓ " + b.answers[inp.dataset.k - 1]; });
   };
   document.getElementById("reset").onclick = () => go("bilet", id);
+}
+
+// ---------- fill in the gaps tickets ----------
+function bosluq(id = 1) {
+  const b = BOSLUQ_BILETLERI.find(x => x.id === id), n = b.items.length;
+  const GAP = /\{([^}]+)\}/g;
+  const answers = b.items.map(t => [...t.matchAll(GAP)].map(m => m[1]));
+  const bank = shuffle([...new Set(answers.flat())]);
+  const options = bank.map(w => `<option>${esc(w)}</option>`).join("");
+  $app.innerHTML = `
+    <h2>✍️ Fill in the gaps — Bilet ${id}</h2>
+    <div class="tabs">${BOSLUQ_BILETLERI.map(x => `<button data-id="${x.id}" class="${x.id === id ? "on" : ""}">${x.id}</button>`).join("")}</div>
+    <div class="card">
+      <h3>${id}. Fill in the gaps with the appropriate words given below.</h3>
+      <div class="bank">${bank.map(w => `<span class="chip">${esc(w)}</span>`).join("")}</div>
+      ${b.items.map((t, i) => { let g = 0; return `<div class="line"><span class="num">${i + 1}.</span>
+        <div class="txt">${esc(t).replace(GAP, () => `<span class="gap"><select data-i="${i}" data-g="${g++}" aria-label="Sual ${i + 1}, boşluq ${g}"><option value="">…</option>${options}</select><span class="right"></span></span>`)}</div></div>`; }).join("")}
+    </div>
+    <div class="toolbar"><button class="btn" id="check">Yoxla</button><button class="btn ghost" id="show">Cavabları göstər</button><button class="btn ghost" id="reset">Yenidən</button>${id < BOSLUQ_BILETLERI.length ? `<button class="btn ghost" id="nextb">Növbəti bilet →</button>` : ""}</div>
+    <div id="score" aria-live="polite"></div>`;
+  const gaps = [...$app.querySelectorAll(".gap select")];
+  const answerOf = s => answers[s.dataset.i][s.dataset.g];
+  let revealed = false;
+  gaps.forEach(s => s.onchange = () => {
+    s.className = ""; s.nextElementSibling.textContent = "";
+    const used = new Set(gaps.map(x => x.value));
+    $app.querySelectorAll(".chip").forEach(c => c.classList.toggle("used", used.has(c.textContent)));
+  });
+  $app.querySelectorAll(".tabs button").forEach(t => t.onclick = () => go("bosluq", +t.dataset.id));
+  document.getElementById("check").onclick = () => {
+    const wrong = new Set(); // iki boşluqlu sual yalnız hər ikisi düz olanda sayılır
+    gaps.forEach(s => {
+      const right = s.value === answerOf(s);
+      if (!right) wrong.add(s.dataset.i);
+      s.className = right ? "ok" : "bad";
+      s.nextElementSibling.textContent = right ? "" : "✓ " + answerOf(s);
+    });
+    const ok = n - wrong.size, best = store.get("bosluq" + id, null), pct = Math.round(ok / n * 100);
+    if (!revealed && (best === null || ok > best)) store.set("bosluq" + id, ok);
+    revealed = true; // düzgün cavablar göründü: sonrakı yoxlama rekord sayılmır
+    const score = document.getElementById("score");
+    score.innerHTML = `<div class="card result"><div class="big">${ok} / ${n}</div><div class="muted">${pct}% ${pct >= 80 ? "— əla! 🎉" : pct >= 60 ? "— yaxşı, səhvlərə bax" : "— bir az da məşq lazımdır"}</div></div>`;
+    score.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+  document.getElementById("show").onclick = () => {
+    revealed = true;
+    gaps.forEach(s => { s.nextElementSibling.textContent = "✓ " + answerOf(s); });
+  };
+  document.getElementById("reset").onclick = () => go("bosluq", id);
+  if (id < BOSLUQ_BILETLERI.length) document.getElementById("nextb").onclick = () => go("bosluq", id + 1);
 }
 
 go("home");
