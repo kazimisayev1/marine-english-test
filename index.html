@@ -172,7 +172,7 @@ function home() {
     </div>
     <h2>🎧 Dinləmə biletləri</h2>
     <div class="grid" style="margin-bottom:22px">
-      ${BILETLER.map(b => { const s = store.get("bilet" + b.id, null); return `<button class="tile" data-v="bilet" data-arg="${b.id}"><b>🎧 ${esc(b.title)}</b><span>Dialoqu dinlə, ${b.answers.length} boşluğu doldur${s === null ? "" : ` · ən yaxşı: ${s} / ${b.answers.length}`}</span></button>`; }).join("")}
+      ${BILETLER.map(b => { const s = store.get("bilet" + b.id, null); return `<button class="tile" data-v="bilet" data-arg="${b.id}"><b>🎧 ${esc(b.title)}</b><span>Dinlə, ${b.answers.length} boşluğu doldur${s === null ? "" : ` · ən yaxşı: ${s} / ${b.answers.length}`}</span></button>`; }).join("")}
     </div>
     <h2>✍️ Fill in the gaps — 10 bilet</h2>
     <div class="grid tickets">
@@ -351,7 +351,7 @@ function mistakesView() {
 // 'm = am, 're = are; registr, durğu işarəsi və əyri apostrof nəzərə alınmır
 const normAns = s => s.toLowerCase().replace(/[\u2018\u2019\u02BC`\u00B4]/g, "'")
   .replace(/'\s*m\b/g, " am").replace(/'\s*re\b/g, " are")
-  .replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+  .replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").replace(/\bpop ups\b/g, "popups").trim();
 
 function bilet(id) {
   const b = BILETLER.find(x => x.id === id), n = b.answers.length;
@@ -362,7 +362,7 @@ function bilet(id) {
       <audio id="au" controls preload="auto" src="${b.audio}"></audio>
       <div class="toolbar">
         <label class="sw"><input type="checkbox" id="slow"> 🐢 Yavaş</label>
-        <span class="muted">Bir cümləni təkrar dinləmək üçün ▶T / ▶K düyməsinə bas.</span>
+        <span class="muted">Bir cümləni təkrar dinləmək üçün yanındakı ▶ düyməsinə bas.</span>
       </div>
     </div>
     <div class="card">
@@ -371,7 +371,7 @@ function bilet(id) {
     </div>
     <div class="toolbar"><button class="btn" id="check">Yoxla</button><button class="btn ghost" id="show">Cavabları göstər</button><button class="btn ghost" id="reset">Yenidən</button></div>
     <div id="score" aria-live="polite"></div>
-    <p class="muted">Qısa və tam forma eyni sayılır: <b>'m going</b> = <b>am going</b>, <b>'re working</b> = <b>are working</b>.</p>`;
+    ${b.answers.some(a => a.includes("'")) ? `<p class="muted">Qısa və tam forma eyni sayılır: <b>'m going</b> = <b>am going</b>, <b>'re working</b> = <b>are working</b>.</p>` : ""}`;
   const au = player = document.getElementById("au"), inputs = [...$app.querySelectorAll(".gap input")];
   let stopAt = null, revealed = false;
   au.ontimeupdate = () => {

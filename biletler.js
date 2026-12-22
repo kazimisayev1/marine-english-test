@@ -19,5 +19,21 @@ const BILETLER = [
       { who: "K", time: [27.02, 27.99], text: "When's your next leave?" },
       { who: "T", time: [28.54, 32.29], text: "I'm {9} right now! I {10} to Norway!" }
     ]
+  },
+  {
+    id: 2,
+    title: "Bilet 2",
+    task: "Listen to how Lisa diagnoses the problem. Complete the statements.",
+    track: "ST-Track 20",
+    audio: "audio/bilet-2.mp3",
+    answers: ["password box", "computer", "screen resolution settings", "email program", "attachments", "firewall", "pop-ups", "electronic device", "connection", "IP address"],
+    lines: [
+      { who: "L", time: [0.30, 2.59], text: "You must have checked the remember {1}." },
+      { who: "L", time: [3.59, 7.07], text: "Your {2} must be using the wrong {3}." },
+      { who: "L", time: [8.07, 10.93], text: "Your {4} may be blocking the {5}." },
+      { who: "L", time: [11.93, 14.38], text: "Your {6} might be blocking the {7}." },
+      { who: "L", time: [15.38, 19.00], text: "Another {8} could be interfering with the {9}." },
+      { who: "L", time: [20.00, 24.06], text: "You must have given the computer a different {10} from the router." }
+    ]
   }
 ];
