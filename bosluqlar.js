@@ -1,9 +1,10 @@
 // "Fill in the gaps" biletləri. {söz} = boşluq və onun düzgün cavabı.
 // Söz bankı hər biletin öz cavablarından avtomatik yığılır.
+// Cavablar vərəqdəki kimidir (yazı səhvləri də daxil olmaqla).
 const BOSLUQ_BILETLERI = [
   { id: 1, items: [
     "This steam is heated above the temperature of {saturated} corresponding to the pressure.",
-    "Superheated steam results in decreased steam {rates}.",
+    "Superheated steam results in decreased steam {rated}.",
     "In some installations {reheat} is used.",
     "Air for combustion is {supplied} to the burner.",
     "The air supplied {passes} through vanes.",
@@ -34,14 +35,14 @@ const BOSLUQ_BILETLERI = [
     "The steam {expands} through stationary nozzles.",
     "Various devices are necessary for {operation} of the turbine unit.",
     "The steam expands through the nozzles and the pressure {drops}.",
-    "Having passed through the nozzles, the steam jet has maximum possible {velocity}.",
+    "Having passed through the nozzles, the steam jet has maximum possible {velosity}.",
     "The steam {impinges} against the moving blades and causes rotation."
   ] },
   { id: 4, items: [
     "The steam {expands} through stationary nozzles.",
     "Various devices are necessary for {operation} of the turbine unit.",
     "The steam expands through the nozzles and the pressure {drops}.",
-    "Having passed through the nozzles, the steam jet has maximum possible {velocity}.",
+    "Having passed through the nozzles, the steam jet has maximum possible {velosity}.",
     "The steam {impinges} against the moving blades and causes rotation.",
     "Gears are used to transmit {rotary motion} from one shaft to another.",
     "A {double-reduction} gear provides the necessary speed reduction.",
@@ -55,14 +56,14 @@ const BOSLUQ_BILETLERI = [
     "A part of the steam power plant that converts water into steam is the {condenser}.",
     "A device of the steam boiler that heats the steam is the {superheater}.",
     "A device of the steam boiler that heats the air for combustion is the {air heater}.",
-    "{rotary atomizers} are electrically driven.",
+    "{rotary atomizer} are electrically driven.",
     "The {impeller} is keyed onto the shaft by means of a key.",
     "The guide bushing is lubricated by means of a {grease lubricator}.",
     "A device which controls the speed of turbine rotation is {governor}.",
     "Couplings provide for slight {expansion} of various parts."
   ] },
   { id: 6, items: [
-    "{rotary atomizers} are electrically driven.",
+    "{rotary motion} are electrically driven.",
     "The {impeller} is keyed onto the shaft by means of a key.",
     "The guide bushing is lubricated by means of a {grease lubricator}.",
     "A device which controls the speed of turbine rotation is {governor}.",
@@ -119,6 +120,6 @@ const BOSLUQ_BILETLERI = [
     "The burner atomization {quality} and {reliability} in operation are high.",
     "{rotary atomizers} are electrically driven.",
     "The {impeller} is keyed onto the shaft by means of a key.",
-    "The guide bushing is lubricated by means of a {grease lubricator}."
+    "The guide bushing is lubricated by means of a {grease lubricators}."
   ] }
 ];
